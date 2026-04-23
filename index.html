@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ETERNAL FARM — Pipeline Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: 'Courier New', Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #root {
+      width: 100%;
+      max-width: 620px;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: #58a6ff;
+      text-transform: uppercase;
+      margin-top: 0.35rem;
+    }
+
+    .funnel-desc {
+      font-size: 0.8rem;
+      color: #8b949e;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    /* ── Connect panel ── */
+    .connect-panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 2rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .api-input {
+      flex: 1;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #c9d1d9;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.6rem 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .api-input:focus { border-color: #58a6ff; }
+    .api-input::placeholder { color: #484f58; }
+
+    .connect-btn {
+      background: #238636;
+      border: 1px solid #2ea043;
+      border-radius: 6px;
+      color: #ffffff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 0.6rem 1.2rem;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .connect-btn:hover { background: #2ea043; }
+
+    .error {
+      color: #f85149;
+      font-size: 0.75rem;
+      margin-top: 0.75rem;
+      text-align: center;
+    }
+
+    /* ── Dashboard ── */
+    .dashboard {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 2rem;
+    }
+
+    .funnel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    .funnel-stage { display: flex; flex-direction: column; gap: 0.35rem; }
+
+    .stage-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.8rem;
+    }
+
+    .stage-name {
+      color: #8b949e;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .stage-count {
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-bar-wrap {
+      height: 8px;
+      background: #21262d;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .stage-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    .disconnect-btn {
+      display: block;
+      width: 100%;
+      background: transparent;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #8b949e;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 0.55rem;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .disconnect-btn:hover { border-color: #f85149; color: #f85149; }
+
+    /* ── Section divider / label ── */
+    .section-divider {
+      height: 1px;
+      background: #30363d;
+      margin: 1.75rem 0;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      color: #8b949e;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    /* ── Ban history chart ── */
+    .ban-chart {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-end;
+      height: 90px;
+      margin-bottom: 0.25rem;
+    }
+
+    .ban-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      height: 100%;
+    }
+
+    .ban-bar-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .ban-bar {
+      width: 100%;
+      background: #f85149;
+      border-radius: 2px 2px 0 0;
+      min-height: 3px;
+      transition: height 0.5s ease;
+    }
+
+    .ban-count {
+      font-size: 0.7rem;
+      color: #f85149;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ban-day {
+      font-size: 0.6rem;
+      color: #484f58;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    /* ── Profit projection grid ── */
+    .proj-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .proj-stat {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .proj-wide { grid-column: 1 / -1; }
+
+    .proj-label {
+      font-size: 0.62rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .proj-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body></body>
+</html>
